@@ -1,139 +1,150 @@
-<p align="center">
-  <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
-      <source media="(prefers-color-scheme: light)" srcset="docs/assets/logo-light.svg">
-      <img height="100" alt="Endee" src="docs/assets/logo-dark.svg">
-  </picture>
-</p>
+# 🔍 Semantic Search using Endee Vector Database
 
-<p align="center">
-    <b>High-performance open-source vector database for AI search, RAG, semantic search, and hybrid retrieval.</b>
-</p>
+A Python-based semantic search application built on top of [Endee](https://github.com/endee-io/endee) — a high-performance open-source vector database capable of handling up to 1 billion vectors on a single node.
 
-<p align="center">
-    <a href="./docs/getting-started.md"><img src="https://img.shields.io/badge/Quick_Start-Local_Setup-success?style=flat-square" alt="Quick Start"></a>
-    <a href="https://docs.endee.io/quick-start"><img src="https://img.shields.io/badge/Docs-Quick_Start-success?style=flat-square" alt="Docs"></a>
-    <a href="https://github.com/endee-io/endee/blob/master/LICENSE"><img src="https://img.shields.io/github/license/endee-io/endee?style=flat-square" alt="License"></a>
-    <a href="https://discord.gg/5HFGqDZQE3"><img src="https://img.shields.io/badge/Discord-Join_Chat-5865F2?logo=discord&style=flat-square" alt="Discord"></a>
-    <a href="https://endee.io/"><img src="https://img.shields.io/badge/Website-Endee-111111?style=flat-square" alt="Website"></a>
-    <!-- <a href="https://endee.io/benchmarks"><img src="https://img.shields.io/badge/Benchmarks-Coming_Soon-1F8B4C?style=flat-square" alt="Benchmarks"></a> -->
-    <!-- <a href="https://endee.io/cloud"><img src="https://img.shields.io/badge/Cloud-Coming_Soon-2496ED?style=flat-square" alt="Cloud"></a> -->
-</p>
+---
 
-<p align="center">
-<strong><a href="./docs/getting-started.md">Quick Start</a> • <a href="#why-endee">Why Endee</a> • <a href="#use-cases">Use Cases</a> • <a href="#features">Features</a> • <a href="#api-and-clients">API and Clients</a> • <a href="#docs-and-links">Docs</a> • <a href="#community-and-contact">Contact</a></strong>
-</p>
+## 📌 Project Overview
 
-# Endee: Open-Source Vector Database for AI Search
+This project demonstrates how to use Endee as the backend vector store for a **semantic search** system. Unlike traditional keyword search, semantic search finds results based on **meaning and context** using sentence embeddings.
 
-**Endee** is a high-performance open-source vector database built for AI search and retrieval workloads. It is designed for teams building **RAG pipelines**, **semantic search**, **hybrid search**, recommendation systems, and filtered vector retrieval APIs that need production-oriented performance and control.
+### Key Features
+- **Semantic Search** — find documents by meaning, not exact keywords
+- **Endee Vector DB** — fast HNSW indexing with cosine similarity
+- **Sentence Transformers** — `all-MiniLM-L6-v2` for generating 384-dim embeddings
+- **Docker-based setup** — spin up Endee in seconds
 
-Endee combines vector search with filtering, sparse retrieval support, backup workflows, and deployment flexibility across local builds and Docker-based environments. The project is implemented in C++ and optimized for modern CPU targets, including AVX2, AVX512, NEON, and SVE2.
+---
 
-If you want the fastest path to evaluate Endee locally, start with the [Getting Started guide](./docs/getting-started.md) or the hosted docs at [docs.endee.io](https://docs.endee.io/quick-start).
+## 🏗️ System Design
 
-## Why Endee
-
-- Built as a dedicated vector database for AI applications, search systems, and retrieval-heavy workloads.
-- Supports dense vector retrieval plus sparse search capabilities for hybrid search use cases.
-- Includes payload filtering for metadata-aware retrieval and application-specific query logic.
-- Ships with operational features already documented in this repo, including backup flows and runtime observability.
-- Offers flexible deployment paths: local scripts, manual builds, Docker images, and prebuilt registry images.
-
-## Getting Started
-
-The full installation, build, Docker, runtime, and authentication instructions are in [docs/getting-started.md](./docs/getting-started.md).
-
-Fastest local path:
-
-```bash
-chmod +x ./install.sh ./run.sh
-./install.sh --release --avx2
-./run.sh
+```
+User Query
+    │
+    ▼
+Sentence Transformer (all-MiniLM-L6-v2)
+    │  (generates 384-dim embedding)
+    ▼
+Endee Vector DB  ──── HNSW Index (cosine similarity)
+    │  (ANN search over stored document vectors)
+    ▼
+Top-K Most Similar Documents
 ```
 
-The server listens on port `8080`. For detailed setup paths, supported operating systems, CPU optimization flags, Docker usage, and authentication examples, use:
+### How It Works
+1. **Indexing** — Each document is encoded into a 384-dimensional vector using a pre-trained sentence transformer model
+2. **Storage** — Vectors are stored in Endee's HNSW index with cosine similarity metric
+3. **Search** — A user query is encoded the same way, then Endee finds the top-K nearest vectors using ANN (Approximate Nearest Neighbor) search
+4. **Results** — Matched documents are returned with similarity scores
 
-- [Getting Started](./docs/getting-started.md)
-- [Hosted Quick Start Docs](https://docs.endee.io/quick-start)
+---
 
-## Use Cases
+## 🚀 Getting Started
 
-### RAG and AI Retrieval
+### Prerequisites
+- Python 3.9+
+- Docker & Docker Compose
 
-Use Endee as the retrieval layer for question answering, chat assistants, copilots, and other RAG applications that need fast vector search with metadata-aware filtering.
+### Step 1: Clone this repository
+```bash
+git clone https://github.com/<your-username>/endee
+cd endee
+```
 
-### Agentic AI and AI Agent Memory
+### Step 2: Start the Endee server
+```bash
+docker compose up -d
+```
+This pulls the official Endee Docker image and starts the server on `http://localhost:8080`.
 
-Use Endee as the long-term memory and context retrieval layer for AI agents built with frameworks like LangChain, CrewAI, AutoGen, and LlamaIndex. Store and retrieve past observations, tool outputs, conversation history, and domain knowledge mid-execution with low-latency filtered vector search, so your autonomous agents get the right context without stalling their reasoning loop.
+### Step 3: Install Python dependencies
+```bash
+pip install -r requirements.txt
+```
 
-### Semantic Search
+### Step 4: Run the semantic search demo
+```bash
+python semantic_search.py
+```
 
-Build semantic search experiences for documents, products, support content, and knowledge bases using vector similarity search instead of exact keyword-only matching.
+---
 
-### Hybrid Search
+## 📊 Example Output
 
-Combine dense retrieval, sparse vectors, and filtering to improve relevance for search workflows where both semantic understanding and term-level precision matter.
+```
+============================================================
+  Semantic Search Demo using Endee Vector Database
+============================================================
+✅ Endee server is running!
+📦 Loading sentence-transformer model...
+✅ Model loaded.
+✅ Index 'semantic_search_demo' created.
+📥 Encoding documents and inserting into Endee...
+✅ Inserted 10 vectors successfully.
 
-### Recommendations and Matching
+============================================================
+  Running Semantic Searches
+============================================================
 
-Support recommendation, similarity matching, and nearest-neighbor retrieval workflows across text, embeddings, and other high-dimensional representations.
+🔍 Query: 'How do neural networks learn?'
+   Top 3 results:
+   1. [Score: 0.8821] Machine learning enables computers to learn from data...
+   2. [Score: 0.8134] Deep learning models use neural networks with many layers...
+   3. [Score: 0.7423] Natural language processing allows machines to understand...
 
-## Features
+🔍 Query: 'What is similarity search in AI?'
+   Top 3 results:
+   1. [Score: 0.9102] Vector databases store high-dimensional embeddings for similarity search.
+   2. [Score: 0.8754] Semantic search finds results based on meaning, not just keyword matching.
+   3. [Score: 0.7891] RAG combines search with language model generation.
+```
 
-- **Vector search** for AI retrieval and semantic similarity workloads.
-- **Hybrid retrieval support** with sparse vector capabilities documented in [docs/sparse.md](./docs/sparse.md).
-- **Payload filtering** for structured retrieval logic documented in [docs/filter.md](./docs/filter.md).
-- **Backup APIs and flows** documented in [docs/backup-system.md](./docs/backup-system.md).
-- **Operational logging and instrumentation** documented in [docs/logs.md](./docs/logs.md) and [docs/mdbx-instrumentation.md](./docs/mdbx-instrumentation.md).
-- **CPU-targeted builds** for AVX2, AVX512, NEON, and SVE2 deployments.
-- **Docker deployment options** for local and server environments.
+---
 
-## API and Clients
+## 🧠 Use Cases
 
-Endee exposes an HTTP API for managing indexes and serving retrieval workloads. The current repo documentation and examples focus on running the server directly and calling its API endpoints.
+This pattern can be extended to power:
+- **Document/FAQ search** — find relevant answers from a knowledge base
+- **Product recommendation** — match users to products by semantic similarity
+- **RAG pipelines** — retrieve context for LLM generation
+- **Code search** — find similar code snippets by description
+- **Resume screening** — match job descriptions to candidate profiles
 
-Current developer entry points:
+---
 
-- [Getting Started](./docs/getting-started.md) for local build and run flows
-- [Hosted Docs](https://docs.endee.io/quick-start) for product documentation
-- [Release Notes 1.0.0](https://github.com/endee-io/endee/releases/tag/1.0.0) for recent platform changes
+## 🛠️ Tech Stack
 
-## Docs and Links
+| Component | Technology |
+|-----------|------------|
+| Vector Database | [Endee (nD)](https://github.com/endee-io/endee) |
+| Embedding Model | `all-MiniLM-L6-v2` (Sentence Transformers) |
+| Language | Python 3.9+ |
+| Containerization | Docker / Docker Compose |
+| Index Type | HNSW (Hierarchical Navigable Small World) |
+| Similarity Metric | Cosine Similarity |
 
-- [Getting Started](./docs/getting-started.md)
-- [Hosted Documentation](https://docs.endee.io/quick-start)
-- [Release Notes](https://github.com/endee-io/endee/releases/tag/1.0.0)
-- [Sparse Search](./docs/sparse.md)
-- [Filtering](./docs/filter.md)
-- [Backups](./docs/backup-system.md)
+---
 
-## Community and Contact
+## 📁 Project Structure
 
-- Join the community on [Discord](https://discord.gg/5HFGqDZQE3)
-- Visit the website at [endee.io](https://endee.io/)
-- For trademark or branding permissions, contact [enterprise@endee.io](mailto:enterprise@endee.io)
+```
+endee/
+├── semantic_search.py   # Main application script
+├── requirements.txt     # Python dependencies
+├── docker-compose.yml   # Endee server setup
+└── README.md            # This file
+```
 
-## Contributing
+---
 
-We welcome contributions from the community to help make vector search faster and more accessible for everyone.
+## 🤝 Acknowledgements
 
-- Submit pull requests for fixes, features, and improvements
-- Report bugs or performance issues through GitHub issues
-- Propose enhancements for search quality, performance, and deployment workflows
+- [Endee.io](https://endee.io) — for the blazing fast open-source vector database
+- [Sentence Transformers](https://www.sbert.net/) — for pre-trained embedding models
+- Uttaranchal University CRC — for this opportunity
 
-## License
+---
 
-Endee is open source software licensed under the **Apache License 2.0**. See the [LICENSE](./LICENSE) file for full terms.
+## 📄 License
 
-## Trademark and Branding
-
-“Endee” and the Endee logo are trademarks of Endee Labs.
-
-The Apache License 2.0 does not grant permission to use the Endee name, logos, or branding in a way that suggests endorsement or affiliation.
-
-If you offer a hosted or managed service based on this software, you must use your own branding and avoid implying it is an official Endee service.
-
-## Third-Party Software
-
-This project includes or depends on third-party software components licensed under their respective open-source licenses. Use of those components is governed by their own license terms.
+This project is open source under the MIT License.
